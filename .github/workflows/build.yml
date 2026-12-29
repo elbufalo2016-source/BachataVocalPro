@@ -1,0 +1,17 @@
+name: Compilar plugin
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel 4
+      - run: cmake -E tar cf plugin.zip --format=zip build/BachataVocalPro_artefacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BachataVocalPro-${{ runner.os }}
+          path: plugin.zip
